@@ -61,6 +61,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.paused = False
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -68,15 +69,17 @@ class Game:
             if event.type == pygame.QUIT:
                 self.running = False
             elif self.on_title:
-                self.handle_title_event(event)  # 시작 화면 입력은 여기서만 처리
-            elif event.type == SPAWN_ENEMY and not self.game_over:
+                self.handle_title_event(event)
+            elif event.type == SPAWN_ENEMY and not self.game_over and not self.paused:
                 enemy = Enemy()
                 self.enemies.add(enemy)
                 self.all_sprites.add(enemy)
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
-                elif event.key == pygame.K_SPACE and not self.game_over:
+                elif event.key == pygame.K_p and not self.game_over:
+                    self.paused = not self.paused
+                elif event.key == pygame.K_SPACE and not self.game_over and not self.paused:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
@@ -94,7 +97,7 @@ class Game:
 
     # ---------------- 갱신 ----------------
     def update(self):
-        if self.game_over:
+        if self.game_over or self.paused:
             return  # 게임 오버면 화면(배경 포함)을 멈춤.
 
         self.background.update()
@@ -148,6 +151,12 @@ class Game:
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
         if self.game_over:
             self.draw_game_over()
+        elif self.paused:
+            self.screen.blit(self.dark_shade, (0, 0))
+            self.draw_text("PAUSED", self.big_font, YELLOW,
+                        center=(WIDTH // 2, HEIGHT // 2))
+            self.draw_text("Press P to resume", self.font, WHITE,
+                        center=(WIDTH // 2, HEIGHT // 2 + 60))
         pygame.display.flip()
 
     def draw_title(self):
