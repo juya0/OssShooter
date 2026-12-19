@@ -152,11 +152,7 @@ class Game:
         if self.game_over:
             self.draw_game_over()
         elif self.paused:
-            self.screen.blit(self.dark_shade, (0, 0))
-            self.draw_text("PAUSED", self.big_font, YELLOW,
-                        center=(WIDTH // 2, HEIGHT // 2))
-            self.draw_text("Press P to resume", self.font, WHITE,
-                        center=(WIDTH // 2, HEIGHT // 2 + 60))
+            self.draw_paused()
         pygame.display.flip()
 
     def draw_title(self):
@@ -178,6 +174,13 @@ class Game:
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, center=(cx, 310))
         self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(cx, 350))
         self.draw_text("Press R to restart", self.font, WHITE, center=(cx, 420))
+
+    def draw_paused(self):
+        self.screen.blit(self.dark_shade, (0, 0))
+        self.draw_text("PAUSED", self.big_font, YELLOW,
+                    center=(WIDTH // 2, HEIGHT // 2))
+        self.draw_text("Press P to resume", self.font, WHITE,
+                    center=(WIDTH // 2, HEIGHT // 2 + 60))
 
     # ---------------- 게임 루프 ----------------
     def step(self):
