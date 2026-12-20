@@ -6,6 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE, HUD_HEIGHT,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    HIT_EFFECT_MS,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -62,6 +63,7 @@ class Game:
         self.lives = START_LIVES
         self.game_over = False
         self.paused = False
+        self.hit_effect_end = 0
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -111,6 +113,8 @@ class Game:
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * SCORE_PER_ENEMY
 
+        previous_lives = self.lives
+
         crashed = pygame.sprite.spritecollide(self.player, self.enemies, True)
         self.lives -= len(crashed)
 
@@ -119,6 +123,9 @@ class Game:
             if enemy.rect.top > HEIGHT:
                 enemy.kill()
                 self.lives -= 1
+
+        if self.lives < previous_lives:
+            self.hit_effect_end = pygame.time.get_ticks() + HIT_EFFECT_MS
 
         if self.lives <= 0:
             self.lives = 0
