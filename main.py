@@ -59,6 +59,7 @@ class Game:
         self.player = Player()
         self.all_sprites.add(self.player)
         self.score = 0
+        self.play_time_ms = 0
         self.lives = START_LIVES
         self.game_over = False
         self.paused = False
@@ -185,6 +186,9 @@ class Game:
     # ---------------- 게임 루프 ----------------
     def step(self):
         """한 프레임: 입력 → 갱신 → 그리기."""
+        if not self.on_title and not self.game_over and not self.paused:
+            self.play_time_ms += self.clock.get_time()
+
         self.handle_events()
         self.update()
         self.draw()
