@@ -47,6 +47,18 @@ class Game:
         self.hud_shade.fill(HUD_SHADE)
         self.dark_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)  # 시작·게임 오버 화면용
         self.dark_shade.fill(GAME_OVER_SHADE)
+
+        self.hit_effect_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+
+        for i in range(HIT_BORDER_WIDTH):
+            alpha = int(220 * (1 - i / HIT_BORDER_WIDTH))
+            pygame.draw.rect(
+                self.hit_effect_shade,
+                (*RED, alpha),
+                (i, i, WIDTH - 2 * i, HEIGHT - 2 * i),
+                1
+            )
+
         self.high_score = load_high_score()
         self.running = True
         self.on_title = True  # True 면 시작 화면, SPACE 를 누르면 False 가 되며 게임 시작
@@ -162,8 +174,8 @@ class Game:
             self.draw_paused()
 
         if pygame.time.get_ticks() < self.hit_effect_end:
-            pygame.draw.rect(self.screen, RED, self.screen.get_rect(), HIT_BORDER_WIDTH)
-            
+            self.screen.blit(self.hit_effect_shade, (0,0))
+
         pygame.display.flip()
 
     def draw_title(self):
