@@ -138,6 +138,10 @@ class Game:
         surface = font.render(text, True, color)
         self.screen.blit(surface, surface.get_rect(**position))
 
+    def format_play_time(self):
+        minutes, seconds = divmod(self.play_time_ms // 1000, 60)
+        return f"TIME: {minutes:02d}:{seconds:02d}"
+
     def draw(self):
         self.background.draw(self.screen)
         if self.on_title:
@@ -150,6 +154,7 @@ class Game:
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
+        self.draw_text(self.format_play_time(), self.font, WHITE, midtop=(WIDTH // 2, 10))
         if self.game_over:
             self.draw_game_over()
         elif self.paused:
@@ -174,6 +179,7 @@ class Game:
         self.draw_text("GAME OVER", self.big_font, RED, center=(cx, 240))
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, center=(cx, 310))
         self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(cx, 350))
+        self.draw_text(self.format_play_time(), self.font, WHITE, center=(cx, 385))
         self.draw_text("Press R to restart", self.font, WHITE, center=(cx, 420))
 
     def draw_paused(self):
