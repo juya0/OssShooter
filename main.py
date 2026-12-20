@@ -6,7 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE, HUD_HEIGHT,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
-    HIT_EFFECT_MS,
+    HIT_EFFECT_MS, HIT_BORDER_WIDTH, 
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -160,6 +160,10 @@ class Game:
             self.draw_game_over()
         elif self.paused:
             self.draw_paused()
+
+        if pygame.time.get_ticks() < self.hit_effect_end:
+            pygame.draw.rect(self.screen, RED, self.screen.get_rect(), HIT_BORDER_WIDTH)
+            
         pygame.display.flip()
 
     def draw_title(self):
