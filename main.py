@@ -6,7 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE, HUD_HEIGHT,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
-    HIT_EFFECT_MS, HIT_BORDER_WIDTH, 
+    HIT_EFFECT_MS, HIT_BORDER_WIDTH, HIT_BORDER_ALPHA, 
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -51,7 +51,7 @@ class Game:
         self.hit_effect_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
 
         for i in range(HIT_BORDER_WIDTH):
-            alpha = int(220 * (1 - i / HIT_BORDER_WIDTH))
+            alpha = int(HIT_BORDER_ALPHA * (1 - i / HIT_BORDER_WIDTH))
             pygame.draw.rect(
                 self.hit_effect_shade,
                 (*RED, alpha),
