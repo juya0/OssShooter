@@ -6,6 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE, HUD_HEIGHT,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    HIT_EFFECT_MS, HIT_BORDER_WIDTH, HIT_BORDER_ALPHA, 
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -46,6 +47,18 @@ class Game:
         self.hud_shade.fill(HUD_SHADE)
         self.dark_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)  # 시작·게임 오버 화면용
         self.dark_shade.fill(GAME_OVER_SHADE)
+
+        self.hit_effect_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+
+        for i in range(HIT_BORDER_WIDTH):
+            alpha = int(HIT_BORDER_ALPHA * (1 - i / HIT_BORDER_WIDTH))
+            pygame.draw.rect(
+                self.hit_effect_shade,
+                (*RED, alpha),
+                (i, i, WIDTH - 2 * i, HEIGHT - 2 * i),
+                1
+            )
+
         self.high_score = load_high_score()
         self.running = True
         self.on_title = True  # True 면 시작 화면, SPACE 를 누르면 False 가 되며 게임 시작
@@ -62,6 +75,7 @@ class Game:
         self.lives = START_LIVES
         self.game_over = False
         self.paused = False
+        self.hit_effect_end = 0
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -111,6 +125,8 @@ class Game:
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * SCORE_PER_ENEMY
 
+        previous_lives = self.lives
+
         crashed = pygame.sprite.spritecollide(self.player, self.enemies, True)
         self.lives -= len(crashed)
 
@@ -119,6 +135,9 @@ class Game:
             if enemy.rect.top > HEIGHT:
                 enemy.kill()
                 self.lives -= 1
+
+        if self.lives < previous_lives:
+            self.hit_effect_end = pygame.time.get_ticks() + HIT_EFFECT_MS
 
         if self.lives <= 0:
             self.lives = 0
@@ -153,6 +172,10 @@ class Game:
             self.draw_game_over()
         elif self.paused:
             self.draw_paused()
+
+        if pygame.time.get_ticks() < self.hit_effect_end:
+            self.screen.blit(self.hit_effect_shade, (0,0))
+
         pygame.display.flip()
 
     def draw_title(self):
