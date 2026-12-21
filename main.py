@@ -105,6 +105,7 @@ class Game:
         if self.on_title:
             return  # 시작 화면에서는 배경만 흐름.
 
+        self.play_time_ms += self.clock.get_time()
         self.player.update(pygame.key.get_pressed())
         self.bullets.update()
         self.enemies.update()
@@ -192,9 +193,6 @@ class Game:
     # ---------------- 게임 루프 ----------------
     def step(self):
         """한 프레임: 입력 → 갱신 → 그리기."""
-        if not self.on_title and not self.game_over and not self.paused:
-            self.play_time_ms += self.clock.get_time()
-
         self.handle_events()
         self.update()
         self.draw()
